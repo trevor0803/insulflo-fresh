@@ -155,6 +155,15 @@
     .choice:active { transform: scale(.99); }
     .choice.selected { border-color: var(--green); background: var(--bg-elev); }
     .choice .ico { font-size: 20px; line-height: 1; flex-shrink: 0; }
+    /* Small green bullet dot used before the service answers */
+    .choice .bullet {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--green);
+      flex-shrink: 0;
+      margin-left: 2px;
+    }
 
     /* ---------- Text inputs ---------- */
     .field { margin-bottom: 16px; }
@@ -244,17 +253,25 @@
       margin: 6px auto 22px;
     }
     .success h1 { font-size: 26px; margin-bottom: 10px; }
-    .success p { color: var(--text-dim); font-size: 16px; margin-bottom: 26px; }
+    .success p { color: var(--text-dim); font-size: 16px; margin-bottom: 14px; }
+    .call-prompt {
+      color: var(--text) !important;
+      font-size: 18px;
+      line-height: 1.35;
+      margin: 18px 0 16px;
+    }
+    .call-prompt strong { color: var(--text); }
     .call-btn {
       display: flex; align-items: center; justify-content: center; gap: 10px;
       text-decoration: none;
       width: 100%;
-      background: var(--orange);
-      color: #1a0e02;
+      background: var(--green);
+      color: #0a1410;
       border-radius: var(--radius);
-      padding: 18px;
-      font-size: 19px;
+      padding: 22px;
+      font-size: 23px;
       font-weight: 800;
+      box-shadow: 0 6px 20px rgba(124, 179, 66, 0.35);
     }
     .call-btn:hover { filter: brightness(1.07); }
     .rebate {
@@ -308,12 +325,12 @@
         <h1 class="q">What service do you need?</h1>
         <p class="sub">Tell us how we can help — it takes about 30 seconds.</p>
         <div class="choices" data-field="service">
-          <button type="button" class="choice" data-value="Spray Foam Insulation"><span class="ico">🧴</span> Spray Foam Insulation</button>
-          <button type="button" class="choice" data-value="Blown-In Insulation"><span class="ico">❄️</span> Blown-In Insulation</button>
-          <button type="button" class="choice" data-value="Insulation Removal"><span class="ico">🧹</span> Insulation Removal</button>
-          <button type="button" class="choice" data-value="Window Installation"><span class="ico">🪟</span> Window Installation</button>
-          <button type="button" class="choice" data-value="Storm Damage Repair"><span class="ico">🌀</span> Storm Damage Repair</button>
-          <button type="button" class="choice" data-value="Not sure"><span class="ico">❓</span> Not sure — help me decide</button>
+          <button type="button" class="choice" data-value="Spray Foam Insulation"><span class="bullet"></span> Spray Foam Insulation</button>
+          <button type="button" class="choice" data-value="Blown-In Insulation"><span class="bullet"></span> Blown-In Insulation</button>
+          <button type="button" class="choice" data-value="Insulation Removal"><span class="bullet"></span> Insulation Removal</button>
+          <button type="button" class="choice" data-value="Window Installation"><span class="bullet"></span> Window Installation</button>
+          <button type="button" class="choice" data-value="Storm Damage Repair"><span class="bullet"></span> Storm Damage Repair</button>
+          <button type="button" class="choice" data-value="Not sure"><span class="bullet"></span> Not sure — help me decide</button>
         </div>
       </section>
 
@@ -329,30 +346,20 @@
         </div>
       </section>
 
-      <!-- STEP 3: Own vs rent -->
+      <!-- STEP 3: Timeline -->
       <section class="step" data-step="2">
-        <div class="eyebrow">Your Property</div>
-        <h1 class="q">Do you own or rent?</h1>
-        <div class="choices" data-field="ownership">
-          <button type="button" class="choice" data-value="Own"><span class="ico">🔑</span> I own it</button>
-          <button type="button" class="choice" data-value="Rent"><span class="ico">📄</span> I rent it</button>
-        </div>
-      </section>
-
-      <!-- STEP 4: Timeline -->
-      <section class="step" data-step="3">
         <div class="eyebrow">Timing</div>
         <h1 class="q">How soon do you need it done?</h1>
         <div class="choices" data-field="timeline">
-          <button type="button" class="choice" data-value="ASAP / storm damage"><span class="ico">🚨</span> ASAP — storm damage</button>
+          <button type="button" class="choice" data-value="ASAP"><span class="ico">🚨</span> ASAP</button>
           <button type="button" class="choice" data-value="Within a month"><span class="ico">📅</span> Within a month</button>
           <button type="button" class="choice" data-value="1–3 months"><span class="ico">🗓️</span> 1–3 months</button>
           <button type="button" class="choice" data-value="Just getting estimates"><span class="ico">💬</span> Just getting estimates</button>
         </div>
       </section>
 
-      <!-- STEP 5: ZIP code -->
-      <section class="step" data-step="4">
+      <!-- STEP 4: ZIP code -->
+      <section class="step" data-step="3">
         <div class="eyebrow">Service Area</div>
         <h1 class="q">What's your ZIP code?</h1>
         <p class="sub">We serve Lakeland, Tampa, Plant City, Wesley Chapel, Orlando &amp; surrounding areas.</p>
@@ -365,11 +372,11 @@
         <button type="button" class="btn btn-primary" data-next>Continue</button>
       </section>
 
-      <!-- STEP 6: Contact -->
-      <section class="step" data-step="5">
+      <!-- STEP 5: Contact -->
+      <section class="step" data-step="4">
         <div class="eyebrow">Almost done</div>
         <h1 class="q">Where should we send your free estimate?</h1>
-        <p class="sub">A local Insulflo team member will reach out — no obligation.</p>
+        <p class="sub">A local Insulflo technician will text you — no obligation.</p>
         <div class="field">
           <label class="fl" for="name">Full name</label>
           <input type="text" id="name" name="name" autocomplete="name" placeholder="Jordan Smith" />
@@ -403,7 +410,8 @@
     <section class="step success" data-step="success" id="successScreen">
       <div class="check">✓</div>
       <h1>You're all set!</h1>
-      <p>Thanks — your request is in. An Insulflo specialist will contact you shortly. Want it done faster? Call us now.</p>
+      <p>Thanks — your request is in. A local Insulflo technician will text you shortly.</p>
+      <p class="call-prompt"><strong>Want to skip the wait? Call us now and we'll get you taken care of right away.</strong></p>
       <a class="call-btn" href="tel:+18632512991" id="callBtn">📞 Call (863) 251-2991</a>
       <div class="rebate">
         💡 <strong>Ask us about FPL rebates</strong> — you may qualify for energy-efficiency savings on your insulation upgrade.
@@ -413,7 +421,7 @@
 
   <div class="footnote">
     Insulflo Energy Services — Insulation &amp; window services done right.<br />
-    Serving Lakeland, Tampa, Plant City, Wesley Chapel &amp; Orlando.
+    Serving Lakeland, Tampa, Plant City, Wesley Chapel &amp; Orlando, and surrounding areas.
     Licensed &amp; insured. &nbsp;·&nbsp; <a href="https://insulflo.com">insulflo.com</a>
   </div>
 
@@ -421,14 +429,13 @@
   (function () {
     "use strict";
 
-    var TOTAL_STEPS = 6;
+    var TOTAL_STEPS = 5;
     var current = 0;
 
     // ----- Lead object: answers + tracking params -----
     var lead = {
       service: null,
       propertyType: null,
-      ownership: null,
       timeline: null,
       zip: null,
       name: null,
