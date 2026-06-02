@@ -397,9 +397,14 @@
         <h1 class="q">Where should we send your free estimate?</h1>
         <p class="sub">A local Insulflo technician will text you — no obligation.</p>
         <div class="field">
-          <label class="fl" for="name">Full name</label>
-          <input type="text" id="name" name="name" autocomplete="name" placeholder="Jordan Smith" />
-          <div class="err" id="nameErr"></div>
+          <label class="fl" for="firstName">First name</label>
+          <input type="text" id="firstName" name="firstName" autocomplete="given-name" placeholder="Jordan" />
+          <div class="err" id="firstNameErr"></div>
+        </div>
+        <div class="field">
+          <label class="fl" for="lastName">Last name</label>
+          <input type="text" id="lastName" name="lastName" autocomplete="family-name" placeholder="Smith" />
+          <div class="err" id="lastNameErr"></div>
         </div>
         <div class="field">
           <label class="fl" for="phone">Phone</label>
@@ -458,7 +463,8 @@
       propertyType: null,
       timeline: null,
       zip: null,
-      name: null,
+      first_name: null,
+      last_name: null,
       phone: null,
       email: null,
       // tracking (populated below)
@@ -596,17 +602,20 @@
       e.preventDefault();
       if (current !== TOTAL_STEPS - 1) return; // only the contact step submits
 
-      var nameV = document.getElementById("name").value.trim();
+      var firstV = document.getElementById("firstName").value.trim();
+      var lastV = document.getElementById("lastName").value.trim();
       var phoneV = phoneInput.value;
       var emailV = document.getElementById("email").value;
 
       var ok = true;
-      ok = setError("name", nameV.length >= 2 ? "" : "Please enter your name.") && ok;
+      ok = setError("firstName", firstV.length >= 1 ? "" : "Please enter your first name.") && ok;
+      ok = setError("lastName", lastV.length >= 1 ? "" : "Please enter your last name.") && ok;
       ok = setError("phone", validPhone(phoneV) ? "" : "Please enter a valid phone number.") && ok;
       ok = setError("email", validEmail(emailV) ? "" : "Please enter a valid email address.") && ok;
       if (!ok) return;
 
-      lead.name = nameV;
+      lead.first_name = firstV;
+      lead.last_name = lastV;
       lead.phone = phoneV;
       lead.email = emailV.trim();
       lead.submitted_at = new Date().toISOString();

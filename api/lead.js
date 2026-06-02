@@ -26,7 +26,7 @@ export default async function handler(req, res) {
   const lead = typeof req.body === "string" ? safeParse(req.body) : req.body || {};
 
   // --- Minimal server-side validation (front-end already validates) ---
-  if (!lead || !lead.name || !lead.phone || !lead.email) {
+  if (!lead || !lead.first_name || !lead.last_name || !lead.phone || !lead.email) {
     return res.status(400).json({ ok: false, error: "Missing required fields" });
   }
 
@@ -40,7 +40,8 @@ export default async function handler(req, res) {
   // Map the survey's lead object to GHL contact / custom fields.
   // Adjust these keys to match your GHL workflow's expected payload.
   const payload = {
-    full_name:     lead.name,
+    first_name:    lead.first_name,
+    last_name:     lead.last_name,
     phone:         lead.phone,
     email:         lead.email,
     postal_code:   lead.zip,
