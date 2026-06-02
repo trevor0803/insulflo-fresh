@@ -412,6 +412,7 @@
           <div class="err" id="emailErr"></div>
         </div>
         <button type="submit" class="btn btn-cta" id="submitBtn">Get My Free Estimate</button>
+        <div class="err" id="submitErr" style="text-align:center;margin-top:10px;"></div>
         <div class="trust">
           <span><span class="dot">●</span> Family-owned</span>
           <span><span class="dot">●</span> Licensed &amp; insured</span>
@@ -613,38 +614,42 @@
       submitLead(lead);
     });
 
-    // ----- Submission (STUBBED) -----
+    // ----- Submission -----
+    // POSTs the lead as JSON to the /api/lead serverless function, which
+    // forwards it to the GoHighLevel CRM webhook. Fires the Meta Lead pixel
+    // event and shows the success screen on success; shows a friendly,
+    // recoverable error on failure.
     function submitLead(data) {
       var btn = document.getElementById("submitBtn");
+      var submitErr = document.getElementById("submitErr");
       btn.disabled = true;
       btn.textContent = "Sending…";
+      submitErr.textContent = "";
 
       // Meta Pixel: fire Lead event ONLY if a pixel is present on the page.
       if (typeof window.fbq === "function") {
         try { window.fbq("track", "Lead"); } catch (e) { /* non-fatal */ }
       }
 
-      // =========================================================
-      // TODO: REAL SUBMISSION GOES HERE
-      // Replace the stub below with a POST to the serverless
-      // function at /api/lead, which will forward the lead to the
-      // GoHighLevel (GHL) CRM inbound webhook. Example:
-      //
-      //   fetch("/api/lead", {
-      //     method: "POST",
-      //     headers: { "Content-Type": "application/json" },
-      //     body: JSON.stringify(data)
-      //   })
-      //     .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-      //     .then(function ()  { showSuccess(); })
-      //     .catch(function () { /* show success anyway, or surface a retry */ showSuccess(); });
-      //
-      // For now we STUB it: log the lead and show success.
-      // =========================================================
-      console.log("[Insulflo] Lead captured (STUB — not yet sent to /api/lead):", data);
-
-      // Simulate async so the UX matches the real flow.
-      setTimeout(showSuccess, 350);
+      fetch("/api/lead", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data)
+      })
+        .then(function (r) {
+          if (!r.ok) throw new Error("Request failed: " + r.status);
+          return r.json().catch(function () { return {}; });
+        })
+        .then(function () {
+          showSuccess();
+        })
+        .catch(function (err) {
+          console.error("[Insulflo] Lead submission failed:", err);
+          submitErr.textContent =
+            "Sorry — something went wrong sending your request. Please try again, or call us at (863) 251-2991.";
+          btn.disabled = false;
+          btn.textContent = "Get My Free Estimate";
+        });
     }
 
     function showSuccess() {

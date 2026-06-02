@@ -1,14 +1,17 @@
 // =============================================================================
 // /api/lead — Insulflo lead intake (Vercel Serverless Function)
 //
-// STATUS: STUB. This endpoint is NOT yet wired into the front-end. The survey
-// in public/index.html currently logs the lead to the console and shows the
-// success screen (see submitLead() there). When you're ready to go live:
+// Receives the survey lead as JSON from public/index.html and forwards it to
+// the GoHighLevel (GHL) CRM inbound webhook.
 //
-//   1. In public/index.html, replace the stubbed submitLead() body with a
-//      POST to "/api/lead" (the commented example is already in that file).
-//   2. Fill in the GoHighLevel (GHL) inbound webhook call below.
-//   3. Add the GHL webhook URL as a Vercel env var (see GHL_WEBHOOK_URL).
+// SETUP: the webhook URL is read from the GHL_WEBHOOK_URL environment variable
+// (never hardcoded). Create an inbound webhook in GHL (Automation → Workflows →
+// Webhook trigger), copy its URL, and set it in Vercel:
+//
+//     vercel env add GHL_WEBHOOK_URL
+//
+// For local dev, put it in .env.local (see .env.example). .env files are
+// gitignored so the URL is never committed.
 //
 // Runs on Vercel Fluid Compute (Node.js). No extra config needed.
 // =============================================================================
@@ -27,51 +30,53 @@ export default async function handler(req, res) {
     return res.status(400).json({ ok: false, error: "Missing required fields" });
   }
 
-  // ===========================================================================
-  // GOHIGHLEVEL (GHL) WEBHOOK GOES HERE
-  // ---------------------------------------------------------------------------
-  // Create an inbound webhook in GHL (Automation → Workflows → Webhook trigger),
-  // copy its URL, and set it as a Vercel environment variable:
-  //
-  //     vercel env add GHL_WEBHOOK_URL
-  //
-  // Then forward the lead. The shape below maps the survey's lead object to
-  // GHL contact/custom fields — adjust keys to match your GHL workflow.
-  //
-  //   const url = process.env.GHL_WEBHOOK_URL;
-  //   if (!url) return res.status(500).json({ ok: false, error: "Webhook not configured" });
-  //
-  //   const ghlResponse = await fetch(url, {
-  //     method: "POST",
-  //     headers: { "Content-Type": "application/json" },
-  //     body: JSON.stringify({
-  //       full_name:     lead.name,
-  //       phone:         lead.phone,
-  //       email:         lead.email,
-  //       postal_code:   lead.zip,
-  //       service:       lead.service,
-  //       property_type: lead.propertyType,
-  //       ownership:     lead.ownership,
-  //       timeline:      lead.timeline,
-  //       // attribution
-  //       utm_source:    lead.utm_source,
-  //       utm_medium:    lead.utm_medium,
-  //       utm_campaign:  lead.utm_campaign,
-  //       utm_term:      lead.utm_term,
-  //       utm_content:   lead.utm_content,
-  //       fbclid:        lead.fbclid,
-  //       page_url:      lead.page_url,
-  //       referrer:      lead.referrer,
-  //       source:        "Meta Ad — Insulflo Survey LP"
-  //     })
-  //   });
-  //   if (!ghlResponse.ok) throw new Error("GHL webhook failed: " + ghlResponse.status);
-  // ===========================================================================
+  // --- Webhook URL comes from the environment (never hardcoded) ---
+  const webhookUrl = process.env.GHL_WEBHOOK_URL;
+  if (!webhookUrl) {
+    console.error("[Insulflo /api/lead] GHL_WEBHOOK_URL is not set");
+    return res.status(500).json({ ok: false, error: "Webhook not configured" });
+  }
 
-  // STUB: log on the server and acknowledge. Remove once the webhook is live.
-  console.log("[Insulflo /api/lead] Lead received (STUB — webhook not yet wired):", lead);
+  // Map the survey's lead object to GHL contact / custom fields.
+  // Adjust these keys to match your GHL workflow's expected payload.
+  const payload = {
+    full_name:     lead.name,
+    phone:         lead.phone,
+    email:         lead.email,
+    postal_code:   lead.zip,
+    service:       lead.service,
+    property_type: lead.propertyType,
+    timeline:      lead.timeline,
+    // attribution
+    utm_source:    lead.utm_source,
+    utm_medium:    lead.utm_medium,
+    utm_campaign:  lead.utm_campaign,
+    utm_term:      lead.utm_term,
+    utm_content:   lead.utm_content,
+    fbclid:        lead.fbclid,
+    page_url:      lead.page_url,
+    referrer:      lead.referrer,
+    source:        "Meta Ad — Insulflo Survey LP"
+  };
 
-  return res.status(200).json({ ok: true });
+  try {
+    const ghlResponse = await fetch(webhookUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+
+    if (!ghlResponse.ok) {
+      const detail = await ghlResponse.text().catch(() => "");
+      console.error("[Insulflo /api/lead] GHL webhook failed:", ghlResponse.status, detail);
+      return res.status(502).json({ ok: false, error: "Upstream webhook error" });
+    }
+
+    return res.status(200).json({ ok: true });
+  } catch (err) {
+    console.error("[Insulflo /api/lead] Error forwarding lead:", err);
+    return res.status(502).json({ ok: false, error: "Failed to forward lead" });
+  }
 }
 
 function safeParse(s) {
