@@ -1,0 +1,12 @@
+{
+  "name": "insulflo-survey",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Standalone Meta-ad survey landing page for Insulflo Energy Services",
+  "license": "UNLICENSED",
+  "scripts": {
+    "dev": "vercel dev",
+    "deploy": "vercel deploy",
+    "deploy:prod": "vercel deploy --prod"
+  }
+}
