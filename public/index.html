@@ -22,6 +22,10 @@
   t.src=v;s=b.getElementsByTagName(e)[0];
   s.parentNode.insertBefore(t,s)}(window, document,'script',
   'https://connect.facebook.net/en_US/fbevents.js');
+  // Disable Meta's automatic event detection (button clicks / microdata) so
+  // only the events we fire manually are sent — PageView and Lead. Without
+  // this, each survey answer <button> click would send a SubscribedButtonClick.
+  fbq('set', 'autoConfig', false, '26964992423142887');
   fbq('init', '26964992423142887');
   fbq('track', 'PageView');
   </script>
